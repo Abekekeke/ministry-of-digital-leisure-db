@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MDLCI — Панель управления</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --dark: #070B12;
+    --panel: #0F1520;
+    --panel2: #141C2B;
+    --border: rgba(201,168,76,0.2);
+    --text-dim: #5B6880;
+    --text-mid: #8FA3BF;
+    --green: #22C55E;
+    --red: #EF4444;
+    --blue: #3B82F6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--dark);
+    font-family: 'Rajdhani', sans-serif;
+    color: #E2E8F0;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(201,168,76,0.02) 80px, rgba(201,168,76,0.02) 81px),
+      repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(201,168,76,0.02) 80px, rgba(201,168,76,0.02) 81px);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── NAVBAR ── */
+  .navbar-mdlci {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-brand {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 2px;
+  }
+  .nav-brand span { color: var(--gold); }
+  .nav-right {
+    display: flex; align-items: center; gap: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: var(--text-dim);
+  }
+  .nav-user { color: var(--gold); }
+  .nav-logout {
+    color: var(--text-dim);
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 4px 12px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .nav-logout:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── LAYOUT ── */
+  .main-content {
+    padding: 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative; z-index: 1;
+  }
+  .page-header {
+    margin-bottom: 32px;
+  }
+  .page-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: 0.7;
+  }
+  .page-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; margin-top: 36px;
+  }
+  .section-icon {
+    width: 32px; height: 32px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* ── CARDS ── */
+  .op-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-bottom: 16px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .op-card:hover { border-color: rgba(201,168,76,0.5); }
+  .op-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--gold);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .op-card:hover::before { opacity: 1; }
+  .op-card-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .op-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.5px;
+  }
+  .op-fn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    margin-top: 3px;
+    opacity: 0.7;
+  }
+  .badge-fn {
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: #93C5FD;
+    font-size: 9px;
+    padding: 3px 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Share Tech Mono', monospace;
+    white-space: nowrap;
+  }
+  .badge-proc {
+    background: rgba(168,85,247,0.15);
+    border: 1px solid rgba(168,85,247,0.3);
+    color: #C4B5FD;
+    font-size: 9px;
+    padding: 3px 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Share Tech Mono', monospace;
+    white-space: nowrap;
+  }
+  .badge-util {
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.25);
+    color: #86EFAC;
+    font-size: 9px;
+    padding: 3px 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Share Tech Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .form-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 0; }
+  .field-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+  .field-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .field-input {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,168,76,0.15);
+    color: #fff;
+    padding: 9px 14px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s;
+    border-radius: 0;
+  }
+  .field-input:focus {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.05);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.08);
+  }
+  select.field-input option { background: #1a2236; }
+
+  .btn-run {
+    background: var(--gold);
+    border: none;
+    color: #070B12;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 9px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    border-radius: 0;
+    align-self: flex-end;
+  }
+  .btn-run:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-run:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── RESULT BOX ── */
+  .result-box {
+    margin-top: 14px;
+    padding: 12px 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    border-left: 3px solid;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .result-box.success { background: rgba(34,197,94,0.07); border-color: var(--green); color: #86EFAC; }
+  .result-box.error   { background: rgba(239,68,68,0.07); border-color: var(--red); color: #FCA5A5; }
+  .result-box.info    { background: rgba(201,168,76,0.07); border-color: var(--gold); color: var(--gold-light); }
+
+  /* ── TABLE ── */
+  .result-table-wrap { margin-top: 14px; overflow-x: auto; display: none; animation: fadeIn 0.3s ease; }
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .result-table th {
+    background: rgba(201,168,76,0.1);
+    color: var(--gold);
+    padding: 8px 14px;
+    text-align: left;
+    letter-spacing: 1px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .result-table td {
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text-mid);
+    white-space: nowrap;
+  }
+  .result-table tr:hover td { background: rgba(255,255,255,0.02); color: #fff; }
+
+  /* ── SCORE DISPLAY ── */
+  .score-display {
+    margin-top: 14px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .score-bar-wrap {
+    background: rgba(255,255,255,0.05);
+    height: 6px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .score-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+  .score-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .score-label { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  /* ── DIVIDER ── */
+  .h-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 40px 0 0;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar-mdlci">
+  <div class="nav-brand">MDLCI<span>.</span>PORTAL</div>
+  <div class="nav-right">
+    <span>ОПЕРАТОР: <span class="nav-user">{{ username }}</span></span>
+    <span>|</span>
+    <span>DB: Ministry of Digital Leisure</span>
+    <a href="/logout" class="nav-logout">Выход</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+
+  <div class="page-header">
+    <div class="page-tag">// Административная панель</div>
+    <div class="page-title">Управление проектами</div>
+  </div>
+
+  <!-- ══════════ FUNCTIONS ══════════ -->
+  <div class="section-header">
+    <div class="section-icon">ƒ</div>
+    <div class="section-title">Функции базы данных</div>
+  </div>
+
+  <div class="grid-2">
+    <!-- fn_check_budget_integrity -->
+    <div class="op-card">
+      <div class="op-card-header">
+        <div>
+          <div class="op-name">Проверка бюджетного лимита</div>
+          <div class="op-fn">fn_check_budget_integrity(project_id, amount)</div>
+        </div>
+        <div class="badge-fn">FUNCTION</div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <span class="field-label">ID проекта</span>
+          <input class="field-input" id="cb_project" type="number" placeholder="201" value="201">
+        </div>
+        <div class="field-group">
+          <span class="field-label">Сумма (тенге)</span>
+          <input class="field-input" id="cb_amount" type="number" placeholder="15000000">
+        </div>
+        <button class="btn-run" onclick="checkBudget()">Проверить</button>
+      </div>
+      <div class="result-box" id="cb_result"></div>
+    </div>
+
+    <!-- fn_get_department_security_score -->
+    <div class="op-card">
+      <div class="op-card-header">
+        <div>
+          <div class="op-name">Индекс безопасности департамента</div>
+          <div class="op-fn">fn_get_department_security_score(dept_id)</div>
+        </div>
+        <div class="badge-fn">FUNCTION</div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <span class="field-label">ID департамента</span>
+          <select class="field-input" id="ss_dept">
+            <option value="1">1 — Цифровизация наследия</option>
+            <option value="2">2 — Образовательные медиа</option>
+            <option value="3">3 — Виртуальный туризм</option>
+            <option value="4">4 — Контроль контента</option>
+            <option value="5">5 — Киберспорт</option>
+          </select>
+        </div>
+        <button class="btn-run" onclick="securityScore()">Запустить</button>
+      </div>
+      <div class="score-display" id="ss_result">
+        <div class="score-value" id="ss_val">—</div>
+        <div class="score-label" id="ss_name"></div>
+        <div class="score-bar-wrap"><div class="score-bar" id="ss_bar" style="width:0%"></div></div>
+      </div>
+      <div class="result-box" id="ss_error"></div>
+    </div>
+  </div>
+
+  <!-- fn_get_partner_performance_report (full width) -->
+  <div class="op-card">
+    <div class="op-card-header">
+      <div>
+        <div class="op-name">Рейтинг технологических партнёров</div>
+        <div class="op-fn">fn_get_partner_performance_report()</div>
+      </div>
+      <div class="badge-fn">FUNCTION — TABLE</div>
+    </div>
+    <div class="form-row">
+      <button class="btn-run" onclick="partnerReport()">Сформировать отчёт</button>
+    </div>
+    <div class="result-box" id="pr_error"></div>
+    <div class="result-table-wrap" id="pr_table">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Компания</th>
+            <th>БИН</th>
+            <th>Активных проектов</th>
+            <th>Получено финансирования</th>
+          </tr>
+        </thead>
+        <tbody id="pr_tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="h-divider"></div>
+
+  <!-- ══════════ PROCEDURES ══════════ -->
+  <div class="section-header" style="margin-top:40px">
+    <div class="section-icon">⚙</div>
+    <div class="section-title">Процедуры базы данных</div>
+  </div>
+
+  <div class="grid-2">
+    <!-- pr_index_department_funding -->
+    <div class="op-card">
+      <div class="op-card-header">
+        <div>
+          <div class="op-name">Индексация финансирования</div>
+          <div class="op-fn">pr_index_department_funding(dept_id, percentage)</div>
+        </div>
+        <div class="badge-proc">PROCEDURE</div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <span class="field-label">ID департамента</span>
+          <select class="field-input" id="if_dept">
+            <option value="1">1 — Цифровизация наследия</option>
+            <option value="2">2 — Образовательные медиа</option>
+            <option value="3">3 — Виртуальный туризм</option>
+            <option value="4">4 — Контроль контента</option>
+            <option value="5">5 — Киберспорт</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Процент (%)</span>
+          <input class="field-input" id="if_pct" type="number" step="0.1" placeholder="10.5" value="10.5">
+        </div>
+        <button class="btn-run" onclick="indexFunding()">Выполнить</button>
+      </div>
+      <div class="result-box" id="if_result"></div>
+    </div>
+
+    <!-- pr_archive_digital_project -->
+    <div class="op-card">
+      <div class="op-card-header">
+        <div>
+          <div class="op-name">Архивация проекта</div>
+          <div class="op-fn">pr_archive_digital_project(project_id)</div>
+        </div>
+        <div class="badge-proc">PROCEDURE</div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <span class="field-label">ID проекта</span>
+          <input class="field-input" id="ap_id" type="number" placeholder="211" value="211">
+        </div>
+        <button class="btn-run" onclick="archiveProject()">Архивировать</button>
+      </div>
+      <div class="result-box" id="ap_result"></div>
+    </div>
+  </div>
+
+  <!-- pr_renew_expiring_certificates -->
+  <div class="op-card">
+    <div class="op-card-header">
+      <div>
+        <div class="op-name">Продление истекающих сертификатов</div>
+        <div class="op-fn">pr_renew_expiring_certificates(project_type, years)</div>
+      </div>
+      <div class="badge-proc">PROCEDURE</div>
+    </div>
+    <div class="form-row">
+      <div class="field-group">
+        <span class="field-label">Тип проекта</span>
+        <select class="field-input" id="rc_type">
+          <option>Виртуальный культурный объект</option>
+          <option>Национальная медиа-платформа</option>
+          <option>Образовательная платформа</option>
+          <option>Инфраструктурный медиа-проект</option>
+          <option>Образовательный VR-продукт</option>
+          <option>Цифровой нац. актив</option>
+          <option>Виртуальный музей</option>
+          <option>Платформа мониторинга контента</option>
+          <option>Образовательный медиа-продукт</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <span class="field-label">Продлить на (лет)</span>
+        <input class="field-input" id="rc_years" type="number" placeholder="2" value="2" min="1" max="10">
+      </div>
+      <button class="btn-run" onclick="renewCerts()">Продлить</button>
+    </div>
+    <div class="result-box" id="rc_result"></div>
+  </div>
+
+  <div class="h-divider"></div>
+
+  <!-- ══════════ REGISTER ══════════ -->
+  <div class="section-header" style="margin-top:40px">
+    <div class="section-icon">+</div>
+    <div class="section-title">Управление пользователями</div>
+  </div>
+
+  <div class="op-card" style="max-width: 600px;">
+    <div class="op-card-header">
+      <div>
+        <div class="op-name">Регистрация нового пользователя</div>
+        <div class="op-fn">fn_register_user(username, password)</div>
+      </div>
+      <div class="badge-util">UTIL</div>
+    </div>
+    <div class="form-row">
+      <div class="field-group">
+        <span class="field-label">Логин</span>
+        <input class="field-input" id="reg_user" type="text" placeholder="Ivanov_Ivan">
+      </div>
+      <div class="field-group">
+        <span class="field-label">Пароль</span>
+        <input class="field-input" id="reg_pass" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn-run" onclick="registerUser()">Создать</button>
+    </div>
+    <div class="result-box" id="reg_result"></div>
+  </div>
+
+
+  <!-- SET PARTNER PASSWORD -->
+  <div class="op-card" style="max-width:600px; margin-top:16px;">
+    <div class="op-card-header">
+      <div>
+        <div class="op-name">Установить пароль партнёру</div>
+        <div class="op-fn">fn_set_partner_password(partner_id, password)</div>
+      </div>
+      <div class="badge-util">UTIL</div>
+    </div>
+    <div class="form-row">
+      <div class="field-group">
+        <span class="field-label">ID партнёра</span>
+        <select class="field-input" id="sp_id">
+          <option value="101">101 — Astana IT Solutions</option>
+          <option value="102">102 — Almaty Digital Heritage</option>
+          <option value="103">103 — Nomad Creative Tech</option>
+          <option value="104">104 — Qazaq Cyber Systems</option>
+          <option value="105">105 — Steppe Media Pro</option>
+          <option value="106">106 — Silk Road VR Studio</option>
+          <option value="107">107 — National System Integrator</option>
+          <option value="108">108 — Educational Tech Plus</option>
+          <option value="109">109 — Zhetysu Digital Services</option>
+          <option value="110">110 — Caspian IT Hub</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <span class="field-label">Новый пароль</span>
+        <input class="field-input" id="sp_pass" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn-run" onclick="setPartnerPassword()">Установить</button>
+    </div>
+    <div class="result-box" id="sp_result"></div>
+  </div>
+
+  <div class="h-divider"></div>
+
+  <!-- PARTNER REQUESTS -->
+  <div class="section-header" style="margin-top:40px">
+    <div class="section-icon">⌖</div>
+    <div class="section-title">Заявки технологических партнёров</div>
+  </div>
+
+  <div class="op-card">
+    <div class="op-card-header">
+      <div>
+        <div class="op-name">Входящие заявки от партнёров</div>
+        <div class="op-fn">pr_process_partner_request(request_id, action, comment)</div>
+      </div>
+      <div class="badge-proc">PROCEDURE</div>
+    </div>
+    <div class="form-row" style="margin-bottom:14px">
+      <button class="btn-run" onclick="loadRequests()">Обновить список</button>
+    </div>
+    <div class="result-box" id="req_load_error"></div>
+    <div id="req_list_wrap" style="display:none">
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:'Share Tech Mono',monospace;">
+          <thead>
+            <tr id="req_thead">
+              <th style="background:rgba(168,85,247,.1);color:#C4B5FD;padding:8px 12px;text-align:left;border-bottom:1px solid rgba(168,85,247,.2)">#</th>
+              <th style="background:rgba(168,85,247,.1);color:#C4B5FD;padding:8px 12px;text-align:left;border-bottom:1px solid rgba(168,85,247,.2)">Компания</th>
+              <th style="background:rgba(168,85,247,.1);color:#C4B5FD;padding:8px 12px;text-align:left;border-bottom:1px solid rgba(168,85,247,.2)">Проект</th>
+              <th style="background:rgba(168,85,247,.1);color:#C4B5FD;padding:8px 12px;text-align:left;border-bottom:1px solid rgba(168,85,247,.2)">Тип</th>
+              <th style="background:rgba(168,85,247,.1);color:#C4B5FD;padding:8px 12px;text-align:left;border-bottom:1px solid rgba(168,85,247,.2)">Сумма</th>
+              <th style="background:rgba(168,85,247,.1);color:#C4B5FD;padding:8px 12px;text-align:left;border-bottom:1px solid rgba(168,85,247,.2)">Статус</th>
+              <th style="background:rgba(168,85,247,.1);color:#C4B5FD;padding:8px 12px;text-align:left;border-bottom:1px solid rgba(168,85,247,.2)">Решение</th>
+            </tr>
+          </thead>
+          <tbody id="req_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Process modal -->
+  <div id="procModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;align-items:center;justify-content:center;">
+    <div style="background:#0F1520;border:1px solid rgba(168,85,247,.3);padding:32px;width:440px;max-width:95vw;">
+      <div style="font-size:17px;font-weight:700;color:#fff;margin-bottom:4px" id="procTitle">Обработка заявки</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:#A855F7;letter-spacing:2px;margin-bottom:16px" id="procSub"></div>
+      <div style="height:1px;background:rgba(168,85,247,.2);margin-bottom:16px"></div>
+      <input type="hidden" id="procReqId">
+      <input type="hidden" id="procAction">
+      <div style="margin-bottom:14px">
+        <span style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#A855F7;font-family:'Share Tech Mono',monospace;display:block;margin-bottom:6px">Комментарий</span>
+        <textarea id="procComment" style="background:rgba(255,255,255,.03);border:1px solid rgba(168,85,247,.2);color:#fff;padding:9px 12px;font-family:'Share Tech Mono',monospace;font-size:12px;outline:none;width:100%;resize:vertical;min-height:70px;border-radius:0" placeholder="Причина решения..."></textarea>
+      </div>
+      <button onclick="submitDecision()" style="background:#A855F7;border:none;color:#fff;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:10px 24px;cursor:pointer;border-radius:0;" id="procBtn">Подтвердить</button>
+      <button onclick="closeProcModal()" style="background:transparent;border:1px solid rgba(255,255,255,.15);color:#6B7280;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;padding:10px 18px;cursor:pointer;border-radius:0;margin-left:8px;">Отмена</button>
+      <div id="procResult" style="display:none;margin-top:12px;padding:10px 14px;font-family:'Share Tech Mono',monospace;font-size:12px;border-left:3px solid;"></div>
+    </div>
+  </div>
+
+  <div style="height: 60px;"></div>
+
+    <!-- ══════════ VIEW: ПРОЕКТЫ И СЕРТИФИКАТЫ ══════════ -->
+  <div class="h-divider"></div>
+
+  <div class="section-header" style="margin-top:40px">
+    <div class="section-icon">📜</div>
+    <div class="section-title">Сертификаты проектов (VIEW)</div>
+  </div>
+
+  <div class="op-card">
+    <div class="op-card-header">
+      <div>
+        <div class="op-name">Сертификаты соответствия по проектам</div>
+        <div class="op-fn">vw_project_certificates</div>
+      </div>
+      <div class="badge-util">VIEW</div>
+    </div>
+    <div class="form-row" style="margin-bottom:14px">
+      <button class="btn-run" onclick="loadProjectCerts()">Показать сертификаты</button>
+    </div>
+    <div class="result-box" id="pc_error"></div>
+    <div class="result-table-wrap" id="pc_table">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>ID проекта</th>
+            <th>Название проекта</th>
+            <th>Номер сертификата</th>
+            <th>Выдан</th>
+            <th>Истекает</th>
+            <th>Стандарт</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="pc_tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main-content -->
+
+<script>
+function showResult(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = `result-box ${type}`;
+  el.style.display = 'block';
+}
+function hideResult(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+async function post(url, data) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(data)
+  });
+  return res.json();
+}
+
+async function checkBudget() {
+  const project_id = document.getElementById('cb_project').value;
+  const amount = document.getElementById('cb_amount').value;
+  if (!project_id || !amount) return;
+  const d = await post('/api/check_budget', {project_id, amount});
+  if (!d.success) { showResult('cb_result', '✗ Ошибка: ' + d.message, 'error'); return; }
+  showResult('cb_result', d.message, d.result ? 'success' : 'error');
+}
+
+async function securityScore() {
+  const dept_id = document.getElementById('ss_dept').value;
+  hideResult('ss_error');
+  document.getElementById('ss_result').style.display = 'none';
+  const d = await post('/api/security_score', {dept_id});
+  if (!d.success) { showResult('ss_error', '✗ ' + d.message, 'error'); return; }
+  const score = parseFloat(d.score).toFixed(1);
+  document.getElementById('ss_val').textContent = score + '%';
+  document.getElementById('ss_name').textContent = d.name;
+  document.getElementById('ss_result').style.display = 'block';
+  setTimeout(() => { document.getElementById('ss_bar').style.width = score + '%'; }, 50);
+}
+
+async function partnerReport() {
+  hideResult('pr_error');
+  document.getElementById('pr_table').style.display = 'none';
+  const d = await post('/api/partner_report', {});
+  if (!d.success) { showResult('pr_error', '✗ ' + d.message, 'error'); return; }
+  const tbody = document.getElementById('pr_tbody');
+  tbody.innerHTML = '';
+  d.data.forEach((row, i) => {
+    const amt = Number(row.total_funding_received).toLocaleString('ru-RU') + ' ₸';
+    tbody.innerHTML += `<tr>
+      <td>${i+1}</td>
+      <td style="color:#fff">${row.partner_name}</td>
+      <td>${row.bin}</td>
+      <td style="color:#86EFAC">${row.active_projects_count}</td>
+      <td style="color:${i===0?'#C9A84C':'inherit'}">${amt}</td>
+    </tr>`;
+  });
+  document.getElementById('pr_table').style.display = 'block';
+}
+
+async function indexFunding() {
+  const dept_id = document.getElementById('if_dept').value;
+  const percentage = document.getElementById('if_pct').value;
+  if (!percentage) return;
+  const d = await post('/api/index_funding', {dept_id, percentage});
+  showResult('if_result', d.success ? '✓ ' + d.message : '✗ ' + d.message, d.success ? 'success' : 'error');
+}
+
+async function archiveProject() {
+  const project_id = document.getElementById('ap_id').value;
+  if (!project_id) return;
+  const d = await post('/api/archive_project', {project_id});
+  showResult('ap_result', d.success ? '✓ ' + d.message : '✗ ' + d.message, d.success ? 'success' : 'error');
+}
+
+async function renewCerts() {
+  const project_type = document.getElementById('rc_type').value;
+  const years = document.getElementById('rc_years').value;
+  const d = await post('/api/renew_certificates', {project_type, years});
+  showResult('rc_result', d.success ? '✓ ' + d.message : '✗ ' + d.message, d.success ? 'success' : 'error');
+}
+
+async function registerUser() {
+  const username = document.getElementById('reg_user').value.trim();
+  const password = document.getElementById('reg_pass').value;
+  if (!username || !password) { showResult('reg_result', '✗ Заполни оба поля', 'error'); return; }
+  const d = await post('/api/register', {username, password});
+  showResult('reg_result', d.success ? '✓ ' + d.message : '✗ ' + d.message, d.success ? 'success' : 'error');
+  if (d.success) { document.getElementById('reg_user').value = ''; document.getElementById('reg_pass').value = ''; }
+}
+
+async function setPartnerPassword() {
+  const partner_id = document.getElementById('sp_id').value;
+  const password   = document.getElementById('sp_pass').value;
+  if (!password) { showResult('sp_result', '✗ Введи пароль', 'error'); return; }
+  const d = await post('/api/set_partner_password', {partner_id, password});
+  showResult('sp_result', d.success ? '✓ ' + d.message : '✗ ' + d.message, d.success ? 'success' : 'error');
+  if (d.success) document.getElementById('sp_pass').value = '';
+}
+
+async function loadRequests() {
+  hideResult('req_load_error');
+  const d = await post('/api/partner_requests', {});
+  if (!d.success) { showResult('req_load_error', '✗ ' + d.message, 'error'); return; }
+  const tbody = document.getElementById('req_tbody');
+  tbody.innerHTML = '';
+  if (!d.data.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:#5B6880;font-family:Share Tech Mono,monospace">// Заявок нет</td></tr>';
+  } else {
+    const typeMap   = {FUNDING:'ФИНАНСИРОВАНИЕ', CERTIFICATE:'СЕРТИФИКАТ', ARCHIVE:'АРХИВАЦИЯ'};
+    const typeColor = {FUNDING:'#86EFAC', CERTIFICATE:'#93C5FD', ARCHIVE:'#FCD34D'};
+    const stMap     = {PENDING:'● ОЖИДАНИЕ', APPROVED:'✓ ОДОБРЕНО', REJECTED:'✗ ОТКЛОНЕНО'};
+    const stColor   = {PENDING:'#FCD34D', APPROVED:'#86EFAC', REJECTED:'#FCA5A5'};
+    d.data.forEach(r => {
+      const isPending = r.status === 'PENDING';
+      const amt = r.requested_amount > 0 ? Number(r.requested_amount).toLocaleString('ru-RU') + ' ₸' : '—';
+      // fn_get_all_partner_requests возвращает partner_name (не company_name)
+      const compName = (r.partner_name || r.company_name || '—').replace(/'/g, "\'");
+      const projName = (r.project_title || '—').replace(/'/g, "\'");
+      const actionCell = isPending
+        ? `<button onclick="openProcModal(${r.request_id},'APPROVE','${compName} / ${projName}')"
+             style="background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#86EFAC;font-family:Rajdhani,sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;padding:4px 10px;cursor:pointer;border-radius:0;text-transform:uppercase;margin-right:4px">Одобрить</button>
+           <button onclick="openProcModal(${r.request_id},'REJECT','${compName} / ${projName}')"
+             style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#FCA5A5;font-family:Rajdhani,sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;padding:4px 10px;cursor:pointer;border-radius:0;text-transform:uppercase">Отклонить</button>`
+        : `<span style="color:#5B6880;font-size:11px">${r.admin_comment || '—'}</span>`;
+      tbody.innerHTML += `<tr>
+        <td style="padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:#5B6880">${r.request_id}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:#fff">${r.partner_name || r.company_name || '—'}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:#8FA3BF;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.project_title || '—'}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:${typeColor[r.request_type]||'#fff'}">${typeMap[r.request_type]||r.request_type}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:#C9A84C">${amt}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:${stColor[r.status]||'#fff'}">${stMap[r.status]||r.status}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04)">${actionCell}</td>
+      </tr>`;
+    });
+  }
+  document.getElementById('req_list_wrap').style.display = 'block';
+}
+
+function openProcModal(reqId, action, label) {
+  document.getElementById('procReqId').value  = reqId;
+  document.getElementById('procAction').value = action;
+  document.getElementById('procComment').value = '';
+  document.getElementById('procResult').style.display = 'none';
+  document.getElementById('procTitle').textContent = (action==='APPROVE' ? '✓ Одобрить' : '✗ Отклонить') + ' заявку #' + reqId;
+  document.getElementById('procSub').textContent   = label;
+  const btn = document.getElementById('procBtn');
+  btn.style.background = action === 'APPROVE' ? '#22C55E' : '#EF4444';
+  btn.textContent = action === 'APPROVE' ? 'Одобрить' : 'Отклонить';
+  document.getElementById('procModal').style.display = 'flex';
+}
+
+function closeProcModal() {
+  document.getElementById('procModal').style.display = 'none';
+}
+
+async function submitDecision() {
+  const request_id = document.getElementById('procReqId').value;
+  const action     = document.getElementById('procAction').value;
+  const comment    = document.getElementById('procComment').value.trim();
+  if (!comment) {
+    const el = document.getElementById('procResult');
+    el.textContent = '✗ Укажи комментарий к решению'; el.className=''; 
+    el.style.cssText='display:block;margin-top:12px;padding:10px 14px;font-family:Share Tech Mono,monospace;font-size:12px;border-left:3px solid #EF4444;background:rgba(239,68,68,.07);color:#FCA5A5;';
+    return;
+  }
+  const d = await post('/api/process_request', {request_id, action, comment});
+  const el = document.getElementById('procResult');
+  el.textContent = (d.success ? '✓ ' : '✗ ') + d.message;
+  const color = d.success ? '#22C55E' : '#EF4444';
+  const bg    = d.success ? 'rgba(34,197,94,.07)' : 'rgba(239,68,68,.07)';
+  const tc    = d.success ? '#86EFAC' : '#FCA5A5';
+  el.style.cssText=`display:block;margin-top:12px;padding:10px 14px;font-family:Share Tech Mono,monospace;font-size:12px;border-left:3px solid ${color};background:${bg};color:${tc};`;
+  if (d.success) setTimeout(() => { closeProcModal(); loadRequests(); }, 1500);
+}
+
+async function loadProjectCerts() {
+  hideResult('pc_error');
+  document.getElementById('pc_table').style.display = 'none';
+  const d = await post('/api/project_certificates', {});
+  if (!d.success) {
+    showResult('pc_error', '✗ ' + d.message, 'error');
+    return;
+  }
+  const tbody = document.getElementById('pc_tbody');
+  tbody.innerHTML = '';
+  if (!d.data.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#5B6880;font-family:Share Tech Mono,monospace">// Нет данных</td></tr>`;
+  } else {
+    d.data.forEach(r => {
+      const hasCert = r.has_certificate;
+      const certNum = hasCert ? (r.cert_number || '—') : '<span style="color:#FCA5A5;font-weight:600">Сертификат отсутствует</span>';
+      const issue   = hasCert ? (r.issue_date || '—') : '—';
+      const expiry  = hasCert ? (r.expiry_date || '—') : '—';
+      const std     = hasCert ? (r.compliance_standard || '—') : '—';
+      const statusColor = hasCert ? '#86EFAC' : '#FCA5A5';
+      const statusText  = hasCert ? '✓ Действующий' : '✗ Отсутствует';
+      tbody.innerHTML += `<tr>
+        <td>${r.project_id}</td>
+        <td style="color:#fff">${r.project_title}</td>
+        <td>${certNum}</td>
+        <td>${issue}</td>
+        <td>${expiry}</td>
+        <td>${std}</td>
+        <td style="color:${statusColor}">${statusText}</td>
+      </tr>`;
+    });
+  }
+  document.getElementById('pc_table').style.display = 'block';
+}
+
+</script>
+</body>
+</html>

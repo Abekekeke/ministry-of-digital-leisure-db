@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MDLCI — Кабинет партнёра</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:#3B82F6; --blue-light:#60A5FA;
+    --dark:#070B12; --panel:#0F1520; --panel2:#141C2B;
+    --border:rgba(59,130,246,0.18); --text-dim:#5B6880; --text-mid:#8FA3BF;
+    --gold:#C9A84C; --green:#22C55E; --red:#EF4444;
+  }
+  *{box-sizing:border-box;}
+  body{background:var(--dark);font-family:'Rajdhani',sans-serif;color:#E2E8F0;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;
+    background:repeating-linear-gradient(0deg,transparent,transparent 80px,rgba(59,130,246,0.018) 80px,rgba(59,130,246,0.018) 81px),
+    repeating-linear-gradient(90deg,transparent,transparent 80px,rgba(59,130,246,0.018) 80px,rgba(59,130,246,0.018) 81px);
+    pointer-events:none;z-index:0;}
+
+  /* NAVBAR */
+  .navbar-partner{background:var(--panel);border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+  .nav-brand{font-size:17px;font-weight:700;color:#fff;letter-spacing:2px;}
+  .nav-brand span{color:var(--blue);}
+  .nav-right{display:flex;align-items:center;gap:20px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim);}
+  .nav-company{color:var(--blue-light);}
+  .nav-logout{color:var(--text-dim);text-decoration:none;border:1px solid rgba(255,255,255,.1);padding:4px 12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;transition:all .2s;}
+  .nav-logout:hover{border-color:var(--red);color:var(--red);}
+
+  /* LAYOUT */
+  .main-content{padding:32px;max-width:1300px;margin:0 auto;position:relative;z-index:1;}
+  .page-tag{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--blue);text-transform:uppercase;margin-bottom:6px;opacity:.7;}
+  .page-title{font-size:30px;font-weight:700;color:#fff;letter-spacing:1px;margin-bottom:28px;}
+
+  /* SECTION */
+  .section-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;margin-top:32px;}
+  .section-icon{width:30px;height:30px;background:rgba(59,130,246,.1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;}
+  .section-title{font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--blue);font-family:'Share Tech Mono',monospace;}
+
+  /* PROJECT CARDS */
+  .project-card{background:var(--panel);border:1px solid var(--border);padding:20px 24px;margin-bottom:12px;transition:border-color .2s;position:relative;}
+  .project-card:hover{border-color:rgba(59,130,246,.5);}
+  .project-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--blue);opacity:0;transition:opacity .2s;}
+  .project-card:hover::before{opacity:1;}
+  .proj-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:4px;}
+  .proj-dept{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--blue-light);margin-bottom:12px;}
+  .proj-meta{display:flex;gap:20px;align-items:center;flex-wrap:wrap;}
+  .meta-item{display:flex;flex-direction:column;gap:2px;}
+  .meta-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);font-family:'Share Tech Mono',monospace;}
+  .meta-value{font-size:14px;font-weight:600;color:#fff;}
+  .meta-value.funding{color:var(--gold);}
+
+  .status-badge{display:inline-block;padding:3px 10px;font-size:10px;letter-spacing:1px;font-family:'Share Tech Mono',monospace;border:1px solid;text-transform:uppercase;}
+  .status-active  {color:#86EFAC;border-color:rgba(34,197,94,.3); background:rgba(34,197,94,.08);}
+  .status-dev     {color:#93C5FD;border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.08);}
+  .status-design  {color:#FCD34D;border-color:rgba(252,211,77,.3);background:rgba(252,211,77,.08);}
+  .status-archive {color:#9CA3AF;border-color:rgba(156,163,175,.3);background:rgba(156,163,175,.08);}
+
+  /* REQUEST BUTTONS */
+  .req-buttons{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+  .btn-req{padding:6px 14px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:1px solid;cursor:pointer;transition:all .2s;background:transparent;border-radius:0;}
+  .btn-funding    {color:#86EFAC;border-color:rgba(34,197,94,.4);}  .btn-funding:hover    {background:rgba(34,197,94,.1);}
+  .btn-cert       {color:#93C5FD;border-color:rgba(59,130,246,.4);} .btn-cert:hover       {background:rgba(59,130,246,.1);}
+  .btn-archive-req{color:#FCD34D;border-color:rgba(252,211,77,.4);} .btn-archive-req:hover{background:rgba(252,211,77,.1);}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal-box{background:var(--panel);border:1px solid var(--border);padding:32px;width:480px;max-width:95vw;position:relative;}
+  .modal-box::before{content:'';position:absolute;top:-1px;left:-1px;width:10px;height:10px;border:2px solid var(--blue);border-right:none;border-bottom:none;}
+  .modal-box::after{content:'';position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;border:2px solid var(--blue);border-left:none;border-top:none;}
+  .modal-title{font-size:18px;font-weight:700;color:#fff;margin-bottom:4px;}
+  .modal-sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--blue);letter-spacing:2px;margin-bottom:20px;}
+  .modal-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin-bottom:20px;}
+
+  .field-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--blue);font-weight:600;font-family:'Share Tech Mono',monospace;display:block;margin-bottom:6px;}
+  .field-input{background:rgba(255,255,255,.03);border:1px solid rgba(59,130,246,.15);color:#fff;padding:9px 12px;font-family:'Share Tech Mono',monospace;font-size:13px;outline:none;transition:all .2s;border-radius:0;width:100%;}
+  .field-input:focus{border-color:var(--blue);background:rgba(59,130,246,.05);}
+  textarea.field-input{resize:vertical;min-height:80px;}
+  .mb-f{margin-bottom:14px;}
+
+  .btn-submit{background:var(--blue);border:none;color:#fff;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:10px 24px;cursor:pointer;transition:all .2s;border-radius:0;}
+  .btn-submit:hover{background:var(--blue-light);}
+  .btn-cancel{background:transparent;border:1px solid rgba(255,255,255,.15);color:var(--text-dim);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:10px 20px;cursor:pointer;border-radius:0;transition:all .2s;margin-left:8px;}
+  .btn-cancel:hover{border-color:var(--red);color:var(--red);}
+
+  .modal-result{margin-top:14px;padding:10px 14px;font-family:'Share Tech Mono',monospace;font-size:12px;border-left:3px solid;display:none;}
+  .modal-result.success{background:rgba(34,197,94,.07);border-color:var(--green);color:#86EFAC;}
+  .modal-result.error  {background:rgba(239,68,68,.07);border-color:var(--red);color:#FCA5A5;}
+
+  /* REQUESTS TABLE */
+  .req-table-wrap{overflow-x:auto;}
+  .req-table{width:100%;border-collapse:collapse;font-size:12px;font-family:'Share Tech Mono',monospace;}
+  .req-table th{background:rgba(59,130,246,.08);color:var(--blue);padding:8px 14px;text-align:left;letter-spacing:1px;border-bottom:1px solid var(--border);}
+  .req-table td{padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text-mid);}
+  .req-table tr:hover td{background:rgba(255,255,255,.02);color:#fff;}
+  .empty-msg{text-align:center;padding:32px;color:var(--text-dim);font-family:'Share Tech Mono',monospace;font-size:12px;}
+
+  .st-pending  {color:#FCD34D;} .st-approved{color:#86EFAC;} .st-rejected{color:#FCA5A5;}
+  .type-funding{color:#86EFAC;} .type-cert  {color:#93C5FD;} .type-archive{color:#FCD34D;}
+
+  .h-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:36px 0 0;}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar-partner">
+  <div class="nav-brand">MDLCI<span>.</span>Partner</div>
+  <div class="nav-right">
+    <span>ID: <span class="nav-company">#{{ partner_id }}</span></span>
+    <span class="nav-company">{{ partner_name }}</span>
+    <a href="/partner/logout" class="nav-logout">Выход</a>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="reqModal">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">Новый запрос</div>
+    <div class="modal-sub" id="modalSub">// PARTNER REQUEST</div>
+    <div class="modal-divider"></div>
+    <input type="hidden" id="modalProjectId">
+    <input type="hidden" id="modalType">
+
+    <div class="mb-f" id="amountField" style="display:none">
+      <label class="field-label">Запрашиваемая сумма (тенге)</label>
+      <input class="field-input" type="number" id="modalAmount" placeholder="5000000">
+    </div>
+    <div class="mb-f">
+      <label class="field-label">Комментарий / обоснование</label>
+      <textarea class="field-input" id="modalDetails" placeholder="Опишите причину запроса..."></textarea>
+    </div>
+    <div>
+      <button class="btn-submit" onclick="submitRequest()">Отправить запрос</button>
+      <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+    </div>
+    <div class="modal-result" id="modalResult"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+
+  <div class="page-tag">// Личный кабинет партнёра</div>
+  <div class="page-title">{{ partner_name }}</div>
+
+  <!-- PROJECTS -->
+  <div class="section-header">
+    <div class="section-icon">◈</div>
+    <div class="section-title">Мои проекты</div>
+  </div>
+
+  {% if projects %}
+    {% for p in projects %}
+    <div class="project-card">
+      <div class="proj-title">{{ p.title }}</div>
+      <div class="proj-dept">{{ p.dept_name }}</div>
+      <div class="proj-meta">
+        <div class="meta-item">
+          <span class="meta-label">Статус</span>
+          {% set s = p.current_status %}
+          {% if s == 'Эксплуатация' %}
+            <span class="status-badge status-active">{{ s }}</span>
+          {% elif s == 'В разработке' %}
+            <span class="status-badge status-dev">{{ s }}</span>
+          {% elif s == 'Проектирование' %}
+            <span class="status-badge status-design">{{ s }}</span>
+          {% else %}
+            <span class="status-badge status-archive">{{ s }}</span>
+          {% endif %}
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Финансирование</span>
+          <span class="meta-value funding">
+            {% if p.total_funding %}
+              {{ "{:,.0f}".format(p.total_funding) }} ₸
+            {% else %}
+              — не выделено
+            {% endif %}
+          </span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">ID проекта</span>
+          <span class="meta-value" style="color:var(--text-mid)">#{{ p.project_id }}</span>
+        </div>
+      </div>
+
+      {% if p.current_status != 'Архив' %}
+      <div class="req-buttons">
+        <button class="btn-req btn-funding"
+          onclick="openModal({{ p.project_id }}, 'FUNDING', '{{ p.title }}')">
+          + Запросить финансирование
+        </button>
+        <button class="btn-req btn-cert"
+          onclick="openModal({{ p.project_id }}, 'CERTIFICATE', '{{ p.title }}')">
+          ⊕ Запросить сертификат
+        </button>
+        <button class="btn-req btn-archive-req"
+          onclick="openModal({{ p.project_id }}, 'ARCHIVE', '{{ p.title }}')">
+          ⊘ Запрос на архивацию
+        </button>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-msg">// Проектов не найдено</div>
+  {% endif %}
+
+  <div class="h-divider"></div>
+
+  <!-- REQUESTS HISTORY -->
+  <div class="section-header" style="margin-top:36px">
+    <div class="section-icon">⌖</div>
+    <div class="section-title">Мои заявки</div>
+  </div>
+
+  {% if requests_list %}
+  <div class="req-table-wrap">
+    <table class="req-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Проект</th><th>Тип</th><th>Сумма</th>
+          <th>Статус</th><th>Дата</th><th>Комментарий администратора</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in requests_list %}
+        <tr>
+          <td>{{ r.request_id }}</td>
+          <td style="color:#fff;max-width:200px;overflow:hidden;text-overflow:ellipsis">{{ r.project_title }}</td>
+          <td>
+            {% if r.request_type == 'FUNDING' %}<span class="type-funding">ФИНАНСИРОВАНИЕ</span>
+            {% elif r.request_type == 'CERTIFICATE' %}<span class="type-cert">СЕРТИФИКАТ</span>
+            {% else %}<span class="type-archive">АРХИВАЦИЯ</span>{% endif %}
+          </td>
+          <td>{% if r.requested_amount and r.requested_amount > 0 %}{{ "{:,.0f}".format(r.requested_amount) }} ₸{% else %}—{% endif %}</td>
+          <td>
+            {% if r.status == 'PENDING' %}<span class="st-pending">● ОЖИДАНИЕ</span>
+            {% elif r.status == 'APPROVED' %}<span class="st-approved">✓ ОДОБРЕНО</span>
+            {% else %}<span class="st-rejected">✗ ОТКЛОНЕНО</span>{% endif %}
+          </td>
+          <td>{{ r.created_at.strftime('%d.%m.%Y') if r.created_at else '—' }}</td>
+          <td style="color:var(--text-dim)">{{ r.admin_comment or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-msg">// Заявок ещё не было</div>
+  {% endif %}
+
+  <div style="height:60px"></div>
+</div>
+
+<script>
+function openModal(projectId, type, title) {
+  document.getElementById('modalProjectId').value = projectId;
+  document.getElementById('modalType').value = type;
+  document.getElementById('modalDetails').value = '';
+  document.getElementById('modalAmount').value = '';
+  document.getElementById('modalResult').style.display = 'none';
+
+  const labels = {
+    'FUNDING':     ['Запрос финансирования',     '// FUNDING REQUEST'],
+    'CERTIFICATE': ['Запрос сертификата',         '// CERTIFICATE REQUEST'],
+    'ARCHIVE':     ['Запрос на архивацию',        '// ARCHIVE REQUEST']
+  };
+  document.getElementById('modalTitle').textContent = labels[type][0] + ' — ' + title;
+  document.getElementById('modalSub').textContent   = labels[type][1];
+  document.getElementById('amountField').style.display = (type === 'FUNDING') ? 'block' : 'none';
+  document.getElementById('reqModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('reqModal').classList.remove('open');
+}
+
+document.getElementById('reqModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+async function submitRequest() {
+  const project_id   = document.getElementById('modalProjectId').value;
+  const request_type = document.getElementById('modalType').value;
+  const details      = document.getElementById('modalDetails').value.trim();
+  const amount       = document.getElementById('modalAmount').value || 0;
+  const resEl        = document.getElementById('modalResult');
+
+  if (!details) { showModalResult('Заполни поле комментария', 'error'); return; }
+
+  const res  = await fetch('/partner/api/create_request', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({project_id, request_type, details, amount})
+  });
+  const data = await res.json();
+  showModalResult(data.message, data.success ? 'success' : 'error');
+  if (data.success) setTimeout(() => { closeModal(); location.reload(); }, 1500);
+}
+
+function showModalResult(msg, type) {
+  const el = document.getElementById('modalResult');
+  el.textContent = (type === 'success' ? '✓ ' : '✗ ') + msg;
+  el.className = 'modal-result ' + type;
+  el.style.display = 'block';
+}
+</script>
+</body>
+</html>
